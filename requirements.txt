@@ -1,0 +1,10 @@
+Flask
+Flask-SQLAlchemy
+Werkzeug
+pandas
+matplotlib
+SQLAlchemy
+Jinja2
+itsdangerous
+click
+numpy

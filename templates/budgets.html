@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Budgets{% endblock %}
+
+{% block content %}
+<div class="animate-fade">
+    <h2 class="mb-4"><i class="bi bi-currency-dollar me-2"></i>Budget Management</h2>
+    
+    <div class="row">
+        <div class="col-lg-5">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Set Budget</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('manage_budgets') }}">
+                        <div class="mb-3">
+                            <label for="category" class="form-label">Category</label>
+                            <select class="form-select" id="category" name="category" required>
+                                <option value="" disabled selected>Select a category</option>
+                                {% for category in categories %}
+                                <option value="{{ category.id }}">{{ category.name }}</option>
+                                {% endfor %}
+                            </select>
+                            {% if not categories %}
+                            <div class="form-text text-danger">
+                                You need to <a href="{{ url_for('manage_categories') }}">create categories</a> first!
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="amount" class="form-label">Monthly Budget Amount (₹)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                <input type="number" class="form-control" id="amount" name="amount" 
+                                       min="1" step="0.01" required placeholder="0.00">
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary" {% if not categories %}disabled{% endif %}>
+                                <i class="bi bi-save"></i> Save Budget
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Current Budgets</h5>
+                </div>
+                <div class="card-body">
+                    {% if budgets %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th class="text-end">Budget (₹)</th>
+                                    <th class="text-end">Spent (₹)</th>
+                                    <th>Progress</th>
+                                    <th class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for budget in budgets %}
+                                {% set spent = budget.category.expenses|sum(attribute='amount') %}
+                                {% set percentage = (spent / budget.amount * 100) if budget.amount > 0 else 0 %}
+                                <tr>
+                                    <td>{{ budget.category.name }}</td>
+                                    <td class="text-end">₹{{ "%.2f"|format(budget.amount) }}</td>
+                                    <td class="text-end">₹{{ "%.2f"|format(spent) }}</td>
+                                    <td>
+                                        <div class="progress">
+                                            <div class="progress-bar {% if percentage > 90 %}bg-danger{% elif percentage > 75 %}bg-warning{% else %}bg-success{% endif %}" 
+                                                 role="progressbar" 
+                                                 style="width: {{ [percentage, 100]|min }}%" 
+                                                 aria-valuenow="{{ [percentage, 100]|min }}" 
+                                                 aria-valuemin="0" 
+                                                 aria-valuemax="100">
+                                                {{ "%.0f"|format(percentage) }}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <form method="POST" action="{{ url_for('delete_budget', budget_id=budget.id) }}" 
+                                              onsubmit="return confirm('Are you sure you want to delete this budget?');" 
+                                              class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-danger">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-wallet2 text-muted mb-3" style="font-size: 3rem;"></i>
+                        <p class="lead text-muted">No budgets set</p>
+                        <p class="text-muted">Create your first budget using the form</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

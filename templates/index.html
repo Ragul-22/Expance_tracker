@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row animate-fade">
+    <div class="col-md-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0">Spending Overview</h2>
+            <a href="{{ url_for('add_expense') }}" class="btn btn-primary">
+                <i class="bi bi-plus-lg"></i> Add Expense
+            </a>
+        </div>
+        
+        {% if trend_img %}
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title text-dark"><i class="bi bi-graph-up me-2"></i>30-Day Spending Trend</h5>
+                <img src="data:image/png;base64,{{ trend_img }}" class="img-fluid rounded-lg shadow-sm" alt="Spending Trend">
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-md-4">
+        <h2 class="mb-4">Quick Stats</h2>
+        
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title text-dark"><i class="bi bi-clock-history me-2"></i>Recent Expenses</h5>
+                <ul class="list-group list-group-flush">
+                    {% for expense in recent_expenses %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>
+                            <strong>{{ expense.category.name }}</strong><br>
+                            <small class="text-muted">{{ expense.description|truncate(30) if expense.description else 'No description' }}</small>
+                        </span>
+                        <span class="badge bg-primary rounded-pill">₹{{ "%.2f"|format(expense.amount) }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <a href="{{ url_for('view_expenses') }}" class="btn btn-sm btn-outline-primary mt-3">
+                    <i class="bi bi-arrow-right"></i> View All
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row animate-fade">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title text-dark"><i class="bi bi-pie-chart me-2"></i>Category Breakdown</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th class="text-end">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for category in category_data %}
+                            <tr>
+                                <td>{{ category.name }}</td>
+                                <td class="text-end">₹{{ "%.2f"|format(category.total) }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="2" class="text-center text-muted">No expenses yet</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title text-dark"><i class="bi bi-wallet2 me-2"></i>Budget Status</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th class="text-end">Budget</th>
+                                <th class="text-end">Spent</th>
+                                <th>Progress</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for budget in budget_data %}
+                            {% set percentage = budget.percentage|default(0)|float %}
+                            <tr>
+                                <td>{{ budget.category }}</td>
+                                <td class="text-end">₹{{ "%.2f"|format(budget.budget) }}</td>
+                                <td class="text-end">₹{{ "%.2f"|format(budget.spent) }}</td>
+                                <td>
+                                    <div class="progress">
+                                        <div class="progress-bar {% if percentage > 90 %}bg-danger{% elif percentage > 75 %}bg-warning{% else %}bg-success{% endif %}" 
+                                             role="progressbar" 
+                                             style="width: {{ percentage }}%" 
+                                             aria-valuenow="{{ percentage }}" 
+                                             aria-valuemin="0" 
+                                             aria-valuemax="100">
+                                            {{ "%.0f"|format(percentage) }}%
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">No budgets set</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
